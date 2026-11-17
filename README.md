@@ -90,7 +90,7 @@ results, crediting the people who asked the questions. The files may change.
 
 | Title | File | Built |
 |---|---|---|
-| Where Nehari's Theorem Survives (book draft, v4) | [`book/where-nehari-survives-v4.pdf`](book/where-nehari-survives-v4.pdf) | 2026-11-17 |
+| Where Nehari's Theorem Survives (book draft, v4) | [`book/where-nehari-survives-v4.pdf`](book/where-nehari-survives-v4.pdf) | 2026-11-18 |
 
 
 The folder `numerics/` holds the scripts that check the computer-assisted
