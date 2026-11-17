@@ -1,4 +1,4 @@
-"""Monte Carlo part of the certificate (direct formula of Theorem 'norm', reference t=0).
+"""Monte Carlo part of the certificate (bounded mixture formula, reference t=0).
 
 Per sample: g1, g2 ~ N(0, I_240) (numpy PCG64, seed sequence [SEED, batch]),
 D = Ld g1 + i Ld g2 (D_ref = 0), uniform anchor j, R_i = sech((t_i-t_j)/2) e^{D_i}
@@ -31,6 +31,7 @@ def batch(args):
     g1 = rng.standard_normal((nb, m - 1))
     g2 = rng.standard_normal((nb, m - 1))
     j = rng.integers(0, m, nb)
+    # Keep the rounded norm and rounded squares for certify.py's error bounds.
     gn2 = (g1 * g1).sum(1) + (g2 * g2).sum(1)
     ReD = np.zeros((nb, m)); ImD = np.zeros((nb, m))
     ReD[:, np.r_[0:ref, ref + 1:m]] = g1 @ Ld.T
@@ -65,7 +66,7 @@ def main():
     for key in ('sX', 'sX2', 'sabsX', 'sf', 'sc'):
         s = sum((Fr(r[key]) for r in res), Fr(0))
         out[key] = [s.numerator, s.denominator]
-        # each batch sum is the exactly rounded value of the true float sum: |err| <= 2^-53 |sum|
+        # Allow one ulp per fsum, including possible double rounding.
         out[key + '_err'] = float(sum(abs(Fr(r[key])) for r in res) * Fr(1, 2 ** 52))
     for key in ('max_gnorm2', 'max_absReD', 'max_absX', 'max_f'):
         out[key] = max(r[key] for r in res)

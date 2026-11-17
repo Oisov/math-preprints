@@ -9,12 +9,8 @@ mn <= N0 = 10^12 (3429 rows, 3428 columns).
     the positive weights u, v stored in schur_weights.json (exact binary64
     numbers; see make_weights.py).  Membership mn <= N0 is decided in exact
     integer arithmetic.  The 3429 distinct entries c_N are enclosed in Arb at
-    80 bits and rounded up to binary64.  Each of the 6857 sums is then
-    computed as math.fsum of binary64 products: every product has relative
-    error at most u = 2^-53 and fsum returns the correctly rounded sum of its
-    inputs, so the exact sum is at most fsum / (1-u)^2.  This bound and the
-    division by the weight are done in Arb.  (All products are positive and
-    normal; this is checked.)
+    80 bits. All 6857 weighted sums and divisions use Arb with the stored
+    weights converted exactly from their binary64 values.
   * ||E||^2 <= ||E||_HS^2 <= sum_{N > N0} d(N)/(N log^2 N)
               <= N0^(-1/2) log^(-2) N0 prod_{p=2,3,5} (1 - p^(-1/2))^(-2).
 
@@ -28,7 +24,6 @@ Run: python3 pi3_upper.py   (needs python-flint and numpy)
 """
 import hashlib
 import json
-import math
 from fractions import Fraction
 from pathlib import Path
 
@@ -47,19 +42,14 @@ def smooth_numbers(bound):
                   for c in range(18) if 2**a * 3**b * 5**c <= bound)
 
 
-def up(x):
-    """Binary64 number >= the arb ball x."""
-    return math.nextafter(float(x.upper()), math.inf)
-
-
 def schur_bound(S, u, v):
     ctx.prec = 80
     Sarr = np.array(S, dtype=np.int64)
     cols = Sarr[1:]
-    cup = np.array([up(1 / (arb(N).sqrt() * arb(N).log())) if N > 1 else 0.0
-                    for N in S])
-    fac = 1 / (1 - arb(2) ** -53) ** 2
-    tiny = np.finfo(float).tiny
+    coefficients = [1 / (arb(n).sqrt() * arb(n).log()) if n > 1 else arb(0)
+                    for n in S]
+    u = [arb(float(weight)) for weight in u]
+    v = [arb(float(weight)) for weight in v]
     L = arb(0)
     # rows: (T v)_m = sum over columns n <= N0 // m
     for i, m in enumerate(S):
@@ -68,17 +58,15 @@ def schur_bound(S, u, v):
             continue
         idx = np.searchsorted(Sarr, m * cols[:k])
         assert np.array_equal(Sarr[idx], m * cols[:k])
-        p = cup[idx] * v[:k]
-        assert np.all(p >= tiny) and np.all(np.isfinite(p))
-        L = max(L, (arb(math.fsum(p)) * fac / arb(u[i])).upper())
+        total = sum(coefficients[index] * weight for index, weight in zip(idx, v))
+        L = max(L, (total / u[i]).upper())
     # columns: (T^t u)_n = sum over rows m <= N0 // n
     for j, n in enumerate(S[1:]):
         k = np.searchsorted(Sarr, N0 // n, side="right")
         idx = np.searchsorted(Sarr, n * Sarr[:k])
         assert np.array_equal(Sarr[idx], n * Sarr[:k])
-        p = cup[idx] * u[:k]
-        assert np.all(p >= tiny) and np.all(np.isfinite(p))
-        L = max(L, (arb(math.fsum(p)) * fac / arb(v[j])).upper())
+        total = sum(coefficients[index] * weight for index, weight in zip(idx, u))
+        L = max(L, (total / v[j]).upper())
     return L
 
 

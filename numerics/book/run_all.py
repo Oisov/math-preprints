@@ -1,9 +1,9 @@
 """Run the book's certificates and compare with the values printed in the book.
 
 Usage: python3 run_all.py [--skip-arb]
-The Arb scripts need python-flint and the symbolic checks need sympy; scripts
-whose library is missing are skipped and reported. With --skip-arb only the
-exact-arithmetic certificates run.
+The Arb scripts need python-flint, several scripts need NumPy, and the
+symbolic checks need SymPy. With --skip-arb the Arb jobs are skipped.
+Any skipped, missing, or failed job makes the runner exit with status 1.
 """
 import re
 import subprocess
@@ -20,13 +20,13 @@ JOBS = [
      and float(re.search(r"Lower excess above 2pi: (\S+)", o).group(1)) > 2.875e-7),
     ("Prop 3.8(3): C0 < 2pi + 1e-3", "C0/upper.py", [], False,
      lambda o: float(re.search(r"Final C0 excess upper: (\S+)", o).group(1)) < 1e-3),
-    ("Remark 5.8: certified spectral gap", "spectral-gap/floquet_gap.py", [], False,
+    ("Remark 5.20: certified spectral gap", "spectral-gap/floquet_gap.py", [], False,
      lambda o: o.strip().splitlines()[-1].startswith("PASS")),
-    ("Thm 2.9: local constant, sigma <= 1/100", "local-constant/small_sigma.py", [], True,
+    ("Thm 2.9: local constant, supplementary small-row bound", "local-constant/small_sigma.py", [], True,
      lambda o: "PASS" in o),
     ("Thm 2.9: local constant, 268 cells", "local-constant/cells.py",
      ["0.01", "2", "1.02", "1.005"], True,
-     lambda o: float(re.search(r"WORST \(\S+, (\S+)\)", o).group(1)) > 0.17),
+     lambda o: float(re.search(r"WORST \(\S+, (\S+)\)", o).group(1)) >= 0.17843502),
     ("Prop 9.14(1): tail block <= 0.27085689", "explicit-bounds/tail_block.py",
      ["2", "2000"], True,
      lambda o: float(re.search(r"certified Schur bound (\S+)", o).group(1)) <= 0.27085689),
@@ -44,9 +44,9 @@ JOBS = [
     ("Prop 9.14(3): C_2 >= 1.54792", "explicit-bounds/c2_lower.py", ["8192"], True,
      lambda o: float(re.search(r"C_2 >= (\S+)", o).group(1)) >= 1.54792
      and float(re.search(r"\|\|q\|\|_1 <= (\S+)", o).group(1)) <= 1.0005030),
-    ("Prop 4.23: two-atom phase integral > 17/100 > 1/A", "positive-nehari/two_atom_phase.py", [], True,
+    ("Prop 4.24: two-atom phase integral > 17/100 > 1/A", "positive-nehari/two_atom_phase.py", [], True,
      lambda o: "phase integral > 17/100" in o),
-    ("Thm 5.23: zeta_R(1+t) - 1 <= c_R t^(-1/2)", "eigenvalues-mod4/zeta_mod4.py", [], True,
+    ("Thm 5.35: zeta_R(1+t) - 1 <= c_R t^(-1/2)", "eigenvalues-mod4/zeta_mod4.py", [], True,
      lambda o: "CERTIFIED" in o),
     ("Thm 6.19 (Lemmas 6.20-6.22): unimodality bounds and convexity",
      "bergman-unimodality/unimodality.py", [], True,
@@ -79,25 +79,40 @@ def main():
     except ImportError:
         print("sympy not found; skipping the symbolic checks")
         have_sympy = False
-    ok = True
+    passed = 0
+    skipped = 0
     for desc, script, args, arb, check in JOBS:
-        if (arb is True and skip_arb) or (arb == "sympy" and not have_sympy):
-            print(f"  skip   {desc}")
+        job = f"{desc} [{script}]"
+        path = HERE / script
+        if not path.is_file():
+            print(f"  MISSING  {job}")
             continue
-        t0 = time.time()
-        p = subprocess.run([sys.executable, str(HERE / script), *args],
-                           capture_output=True, text=True, cwd=HERE / Path(script).parent)
-        dt = time.time() - t0
+        if (arb is True and skip_arb) or (arb == "sympy" and not have_sympy):
+            skipped += 1
+            print(f"  SKIPPED  {job}")
+            continue
+        t0 = time.monotonic()
+        try:
+            p = subprocess.run([sys.executable, str(path), *args],
+                               capture_output=True, text=True, cwd=path.parent)
+        except OSError as exc:
+            print(f"  FAIL     {job}: {exc}")
+            continue
         try:
             good = p.returncode == 0 and check(p.stdout)
-        except Exception:
+        except (AttributeError, IndexError, ValueError):
             good = False
-        ok &= good
-        print(f"  {'ok  ' if good else 'FAIL'} {dt:7.1f} s  {desc}")
+        passed += bool(good)
+        print(f"  {'PASS' if good else 'FAIL':7} {time.monotonic() - t0:7.1f} s  {job}")
         if not good:
-            print(p.stdout[-2000:], p.stderr[-2000:])
-    print("ALL OK" if ok else "SOME CHECKS FAILED")
-    return 0 if ok else 1
+            for line in (p.stdout[-2000:] + "\n" + p.stderr[-2000:]).splitlines():
+                print(f"    | {line}")
+    failed = len(JOBS) - passed - skipped
+    print(f"{passed} passed, {skipped} skipped, {failed} failed or missing")
+    if passed == len(JOBS):
+        print("ALL OK")
+        return 0
+    return 1
 
 
 if __name__ == "__main__":
