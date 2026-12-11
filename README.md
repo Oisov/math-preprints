@@ -38,6 +38,7 @@ results, crediting the people who asked the questions. The files may change.
 | Remarks on the zeros of optimal polynomial approximants | [`papers/opa-zeros-remarks.pdf`](papers/opa-zeros-remarks.pdf) | 2026-10-13 |
 | The multiplicative autocorrelation of the fractional part has no local maximum at irrational points | [`papers/autocorrelation-maxima.pdf`](papers/autocorrelation-maxima.pdf) | 2026-10-13 |
 | Apical Helson-Szego weights and saturated outer functions | [`papers/apical-weights.pdf`](papers/apical-weights.pdf) | 2026-10-13 |
+| Nehari's theorem for Schatten-class multiplicative Hankel forms | [`papers/schatten-nehari.pdf`](papers/schatten-nehari.pdf) | 2026-12-11 |
 
 
 ## Problems
