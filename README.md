@@ -39,6 +39,11 @@ results, crediting the people who asked the questions. The files may change.
 | The multiplicative autocorrelation of the fractional part has no local maximum at irrational points | [`papers/autocorrelation-maxima.pdf`](papers/autocorrelation-maxima.pdf) | 2026-10-13 |
 | Apical Helson-Szego weights and saturated outer functions | [`papers/apical-weights.pdf`](papers/apical-weights.pdf) | 2026-10-13 |
 | Nehari's theorem for Schatten-class multiplicative Hankel forms | [`papers/schatten-nehari.pdf`](papers/schatten-nehari.pdf) | 2026-12-11 |
+| Gaussian Gabor frames on almost every lattice | [`papers/gaussian-gabor-frames.pdf`](papers/gaussian-gabor-frames.pdf) | 2026-12-12 |
+| Majorization for SU(1,1) quantum channels and hyperbolic Bergman concentration | [`papers/su11-majorization.pdf`](papers/su11-majorization.pdf) | 2026-12-12 |
+| A counterexample to the rectangular-window Wigner zero conjecture | [`papers/rectangular-wigner-zeros.pdf`](papers/rectangular-wigner-zeros.pdf) | 2026-12-12 |
+| Dimension-free John-Nirenberg inequalities on cubes and their failure on Euclidean balls | [`papers/john-nirenberg-cubes-and-balls.pdf`](papers/john-nirenberg-cubes-and-balls.pdf) | 2026-12-12 |
+| Failure of Nehari's theorem and weak factorization on the bidisc and product half-plane | [`papers/bidisc-nehari-failure.pdf`](papers/bidisc-nehari-failure.pdf) | 2026-12-12 |
 
 
 ## Problems
