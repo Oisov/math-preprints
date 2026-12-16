@@ -101,3 +101,6 @@ results, crediting the people who asked the questions. The files may change.
 
 The folder `numerics/` holds the scripts that check the computer-assisted
 statements of the book and of the papers; see `numerics/README.md`.
+
+The folder `spaces/` holds short proof notes on function spaces; see
+[`spaces/README.md`](spaces/README.md).
